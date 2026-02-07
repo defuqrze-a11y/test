@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>每日点击量最高的10条推送</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: #f5f7fb;
+        color: #1c2b33;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+      }
+
+      .container {
+        width: min(1100px, 92vw);
+        padding: 40px 0 64px;
+      }
+
+      header {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .title {
+        font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+        font-weight: 700;
+      }
+
+      .subtitle {
+        font-size: 1rem;
+        color: #5a6b76;
+      }
+
+      .meta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 0.9rem;
+        color: #6c7a86;
+      }
+
+      .meta span {
+        background: #e8eef4;
+        border-radius: 999px;
+        padding: 6px 14px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px 20px;
+        box-shadow: 0 12px 30px rgba(12, 28, 44, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .rank {
+        background: linear-gradient(135deg, #1d9bf0, #42b7f5);
+        color: #fff;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+      }
+
+      .clicks {
+        font-weight: 700;
+        color: #1d9bf0;
+      }
+
+      .tweet {
+        font-size: 0.98rem;
+        line-height: 1.5;
+      }
+
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.85rem;
+        color: #6c7a86;
+        border-top: 1px solid #edf1f5;
+        padding-top: 10px;
+      }
+
+      .tag {
+        background: #f0f6ff;
+        color: #1d5fbf;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+      }
+
+      .note {
+        margin-top: 24px;
+        font-size: 0.85rem;
+        color: #7b8893;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <div class="title">推特每日点击量 Top 10 推送</div>
+        <div class="subtitle">快速掌握当天引发最多点击的内容，关注用户行为高峰。</div>
+        <div class="meta">
+          <span>统计周期：今日 00:00 - 23:59</span>
+          <span>数据更新时间：<strong id="updated-time"></strong></span>
+          <span>总点击量：<strong id="total-clicks"></strong></span>
+        </div>
+      </header>
+
+      <section class="grid" id="tweet-grid" aria-live="polite"></section>
+
+      <p class="note">提示：该页面为示例展示，实际项目中可对接推特点击量统计 API 自动更新。</p>
+    </main>
+
+    <script>
+      const tweets = [
+        {
+          id: "#001",
+          author: "@tech_radar",
+          time: "09:10",
+          content: "全新 AI 生产力工具发布，三分钟带你解锁自动化报告生成。",
+          clicks: 184920,
+          tag: "产品发布",
+        },
+        {
+          id: "#002",
+          author: "@market_watch",
+          time: "11:45",
+          content: "市场快讯：今日最受关注的 5 支科技股走势一览。",
+          clicks: 171406,
+          tag: "财经",
+        },
+        {
+          id: "#003",
+          author: "@travel_daily",
+          time: "08:20",
+          content: "周末去哪儿：城市周边 8 条轻徒步路线推荐。",
+          clicks: 162338,
+          tag: "生活方式",
+        },
+        {
+          id: "#004",
+          author: "@design_lab",
+          time: "13:00",
+          content: "UI 设计趋势 2024：主色调、微交互动效、可访问性指南。",
+          clicks: 154972,
+          tag: "设计",
+        },
+        {
+          id: "#005",
+          author: "@sports_live",
+          time: "10:05",
+          content: "凌晨焦点战复盘：关键进球背后的战术拆解。",
+          clicks: 149833,
+          tag: "体育",
+        },
+        {
+          id: "#006",
+          author: "@health_guide",
+          time: "15:32",
+          content: "久坐人群注意：4 个动作缓解肩颈紧张。",
+          clicks: 141119,
+          tag: "健康",
+        },
+        {
+          id: "#007",
+          author: "@movie_buzz",
+          time: "19:10",
+          content: "热门剧集更新：本周必追 3 部新上线作品。",
+          clicks: 134550,
+          tag: "娱乐",
+        },
+        {
+          id: "#008",
+          author: "@edu_next",
+          time: "17:20",
+          content: "高效学习法：番茄钟 + AI 复盘模板免费下载。",
+          clicks: 128230,
+          tag: "教育",
+        },
+        {
+          id: "#009",
+          author: "@foodies",
+          time: "12:40",
+          content: "城市美食地图：10 家必打卡的深夜食堂。",
+          clicks: 121905,
+          tag: "美食",
+        },
+        {
+          id: "#010",
+          author: "@startup_note",
+          time: "20:15",
+          content: "创业者必读：融资路演的 7 个高分技巧。",
+          clicks: 118700,
+          tag: "商业",
+        },
+      ];
+
+      const formatClicks = (value) =>
+        new Intl.NumberFormat("zh-CN").format(value);
+
+      const totalClicks = tweets.reduce((sum, item) => sum + item.clicks, 0);
+
+      const grid = document.getElementById("tweet-grid");
+      grid.innerHTML = tweets
+        .sort((a, b) => b.clicks - a.clicks)
+        .map(
+          (tweet, index) => `
+            <article class="card">
+              <div class="card-header">
+                <span class="rank">TOP ${index + 1}</span>
+                <span class="clicks">${formatClicks(tweet.clicks)} 次点击</span>
+              </div>
+              <div class="tweet">${tweet.content}</div>
+              <div class="footer">
+                <span>${tweet.author} · ${tweet.time}</span>
+                <span class="tag">${tweet.tag}</span>
+              </div>
+            </article>
+          `
+        )
+        .join("");
+
+      const updatedTime = new Date();
+      document.getElementById("updated-time").textContent =
+        updatedTime.toLocaleString("zh-CN", {
+          hour12: false,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      document.getElementById("total-clicks").textContent =
+        formatClicks(totalClicks);
+    </script>
+  </body>
+</html>
